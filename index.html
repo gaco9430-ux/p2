@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit văn bản Pro 🇻🇳 </title>
+<style>
+body {
+  background-color: #121212;
+  color: #e0e0e0;
+  font-family: "Segoe UI", sans-serif;
+  margin: 0;
+  padding: 10px;
+}
+textarea, #result {
+  width: 100%;
+  min-height: 200px;
+  box-sizing: border-box;
+  padding: 10px;
+  font-size: 16px;
+  border: 1px solid #444;
+  border-radius: 8px;
+  background: #1e1e1e;
+  color: #e0e0e0;
+  white-space: pre-wrap;
+  overflow-y: auto;
+}
+button {
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 15px;
+  margin: 5px 3px;
+  cursor: pointer;
+}
+/* 📁 Nút chọn thư mục */
+#pickFolder {
+  background: #ff9800;
+}
+#pickFolder:hover {
+  background: #ffb74d;
+}
+ 
+#shareBtn {
+  background: #00bcd4;
+}
+#shareBtn:hover {
+  background: #4dd0e1;
+}
+
+
+#reloadPage {
+  background: #607d8b;
+}
+#reloadPage:hover {
+  background: #90a4ae;
+}
+
+/* 🔁 Nút đổi dấu */
+#replaceQuote {
+  background: #9c27b0;
+}
+#replaceQuote:hover {
+  background: #ba68c8;
+}
+
+#normalize { background: #d32f2f; }
+#normalize:hover { background: #f44336; }
+#copy { background: #43a047; }
+#copy:hover { background: #66bb6a; }
+#exportTxt { background: #2979ff; }
+#exportTxt:hover { background: #448aff; }
+#reset { background: #616161; }
+#reset:hover { background: #757575; }
+
+#noticeList {
+  position: sticky;
+  bottom: 0;
+  background: #1e1e1e;
+  padding: 5px;
+  border-top: 1px solid #444;
+}
+.notice-item {
+  background: #b71c1c;
+  color: white;
+  margin: 3px 0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+#counts {
+  font-size: 13px;
+  opacity: 0.7;
+  margin-top: 4px;
+Color: red;
+}
+.badge {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #43a047;
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.3s;
+  z-index: 9999;
+}
+.badge.warn { background: #ffa000; }
+
+h2 {
+  color: #4fc3f7;   /* màu cam */
+  font-size: 18px;   /* nhỏ lại một chút cho mobile */
+  margin-bottom: 4px;
+}
+
+
+h3 {
+  color: #43a047;   /* màu xanh dương nhạt */
+}
+
+#navArrows {
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+#navArrows span {
+  display: inline-block;
+  padding: 4px 10px;
+  cursor: pointer;
+  color: #4fc3f7;
+  user-select: none;
+}
+
+#navArrows span:active {
+  opacity: 0.6;
+} 
+
+
+#navArrows {
+  text-align: center;   /* căn giữa */
+  margin: 4px 0 8px;    /* khoảng cách trên/dưới */
+}
+
+#navArrows span {
+  display: inline-block;
+  padding: 4px 12px;
+  cursor: pointer;
+  color: #4fc3f7;
+  font-size: 18px;
+  user-select: none;
+}
+
+#toggleReplace {
+  background: #795548;
+}
+#toggleReplace:hover {
+  background: #a1887f;
+}
+
+</style>
+</head>
+<body>
+<h2><center>🧨🧨🧨🇻🇳 Edit văn bản Pro 🇻🇳🧨🧨🧨 </center></h2>
+
+<div id="navArrows">
+  <span id="undoBtn">↩️ Quay lại</span>
+  <span id="redoBtn">Đi tới↪️ </span>
+</div>
+<input type="file" id="fileInput" accept=".txt">
+<input type="text" id="fileName" placeholder="Tên file (vd: chuong_1)">
+<textarea id="source" placeholder="Dán văn bản gốc tại đây..."></textarea>
+
+<div style="margin-top:8px;">
+  <button id="normalize">Star⚡ </button>
+  <button id="replaceQuote">Đổi🔄 "</button>
+  <button id="copy">Copy🌟 </button>
+  
+   
+<button id="pickFolder">Folder📁</button>
+<span id="folderName" style="font-size:12px;opacity:.7;"></span>
+<button id="exportTxt">Xuất✅ </button>
+<button id="shareBtn">📤Share</button>
+  <button id="reset">🚮 </button>
+  <button id="reloadPage">🔄</button>
+  <button id="toggleReplace">🔧</button>
+
+<div id="replaceBox" style="display:none; margin-top:10px;">
+      <div id="nameTool" style="margin-top:10px;">
+  <button onclick="toggleNameTool()">🧠 Tên Trung</button>
+
+  <div id="nameBox" style="display:none;margin-top:8px;">
+    <textarea id="nameEditor" style="width:100%;height:120px;"></textarea>
+    <br>
+    <button onclick="saveNameEditor()">💾 Lưu</button>
+    <button onclick="exportNames()">📤 Export</button>
+    <button onclick="importNames()">📥 Import</button>
+    <button onclick="clearNames()">🧹 Reset</button>
+    
+  </div>
+</div>
+  <textarea id="replaceInput" placeholder="Nhập dạng: hắn|anh (mỗi dòng 1 cặp)" style="width:100%;height:100px;"></textarea>
+</div>
+</div>
+
+<div id="counts" >0 ký tự • 0 từ • 0 chương </div>
+
+<h3>Kết quả:</h3>
+<div id="result" contenteditable="true"></div>
+
+<div id="noticeList"></div>
+
+<div id="copyBadge" class="badge">✅ Đã sao chép!</div>
+<div id="hintBadge" class="badge warn">⚠️ Nhấn giữ để sao chép thủ công</div>
+
+<script>
+    
+(function(){
+let dirHandle = null;
+  const src = document.getElementById('source');
+  const res = document.getElementById('result');
+  const noticeList = document.getElementById('noticeList');
+  const counts = document.getElementById('counts');
+  const copyBadge = document.getElementById('copyBadge');
+  const hintBadge = document.getElementById('hintBadge');
+  let latestNormalized = '';
+  let chapterJumpIndex = 0;
+  let highlightIndex = {};
+
+  let srcHistory = [];
+  let srcHistoryIndex = -1;
+
+  const homoglyphs = {'а':'a','с':'c','е':'e','о':'o','р':'p','х':'x','А':'A','С':'C','Е':'E','О':'O','Р':'P','Х':'X','у':'y','У':'Y'};
+  const translit = {'б':'b','в':'v','г':'g','д':'d','ж':'zh','з':'z','и':'i','й':'y','к':'k','л':'l','м':'m','н':'n','п':'p','т':'t','ф':'f','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ю':'yu','я':'ya'};
+
+function pushSourceHistory(val){
+  if (srcHistoryIndex >= 0 && srcHistory[srcHistoryIndex] === val) return;
+  srcHistory = srcHistory.slice(0, srcHistoryIndex + 1);
+  srcHistory.push(val);
+  srcHistoryIndex = srcHistory.length - 1;
+}
+
+function undoSource(){
+  if (srcHistoryIndex > 0){
+    srcHistoryIndex--;
+    src.value = srcHistory[srcHistoryIndex];
+  }
+}
+
+function redoSource(){
+  if (srcHistoryIndex < srcHistory.length - 1){
+    srcHistoryIndex++;
+    src.value = srcHistory[srcHistoryIndex];
+  }
+}
+
+
+  function escapeRegExp(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+
+  // --- Tự lưu và khôi phục ---
+  if(localStorage.getItem('tts_text')){
+    src.value = localStorage.getItem('tts_text');
+    setTimeout(()=>doNormalize(), 200);
+  }
+  let expireTimer = setTimeout(()=>{localStorage.removeItem('tts_text');src.value='';}, 10*60*1000);
+  src.addEventListener('input',()=>{        
+  localStorage.setItem('tts_text', src.value);        
+  pushSourceHistory(src.value);
+  clearTimeout(expireTimer);        
+  expireTimer = setTimeout(()=>{localStorage.removeItem('tts_text');src.value='';}, 10*60*1000);        
+});
+
+document.getElementById("reloadPage").addEventListener("click", () => {
+  if (confirm("Bạn có chắc muốn load lại? Mọi dữ liệu sẽ mất!")) {
+    localStorage.removeItem('tts_text');
+    location.reload();
+  }
+}); 
+
+document.getElementById("toggleReplace").addEventListener("click", () => {
+  const box = document.getElementById("replaceBox");
+  box.style.display = box.style.display === "none" ? "block" : "none";
+});
+
+function applyCustomReplace(text) {
+  const raw = document.getElementById("replaceInput")?.value.trim();
+  if (!raw) return text;
+
+  const lines = raw.split("\n");
+
+  lines.forEach(line => {
+    if (!line.includes("|")) return;
+
+    let [from, to] = line.split("|");
+    from = from.trim();
+    to = to.trim();
+
+    if (!from) return;
+
+    // 🔥 escape regex (QUAN TRỌNG)
+    const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    const regex = new RegExp(escaped, "gi");
+    text = text.replace(regex, to);
+  });
+
+  return text;
+}
+
+
+// 👇 DÒNG QUAN TRỌNG
+pushSourceHistory('');
+
+  // --- Chuẩn hóa ---
+  function normalizeTextCore(input){
+    if(!input) return '';
+    let s = input.replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+
+// Tự động xuống dòng trước "Chương X" nếu bị dính liền câu
+s = s.replace(/([^\n])\s*(Chương\s*\d+)/gi, '$1\n$2');
+    s = s.replace(/~+/g,'!').replace(/-{3,}/g,'!');
+    s = s.replace(/[“”]/g,'"').replace(/[‘’]/g,"'");
+    s = s.replace(/([А-Яа-яЁё])/g, m => homoglyphs[m] || translit[m.toLowerCase()] || m);
+    s = s.replace(/"/g,"'");
+
+    const lines = s.split('\n');
+    const out = [];
+
+    for(let raw of lines){
+      let line = raw.replace(/^\uFEFF/, '').trim();
+      if(line === ''){ out.push(''); continue; }
+
+      // Loại bỏ dòng quảng cáo
+      if(/chivi\.app.*kkr|kkr\s*hiện|kkr\s*tiên/i.test(line)) continue;
+
+      // Chuẩn hóa + tách chương theo khối
+let m = line.match(/^\(?\s*(chương|chuong)\s*[:\-\s]*\s*(\d+)\s*[:\.\-\s]*(.*)\)?$/i);
+if(m){
+  const num = m[2];
+  const title = (m[3]||'').trim();
+
+  if(title){
+    out.push(`Chương ${num}: ${title}.`);
+  } else {
+    out.push(`Chương ${num}.`);
+  }
+
+  // tạo khoảng cách sau tiêu đề chương
+  out.push('');
+  continue;
+}
+      
+
+      out.push(line);
+    }
+
+    // --- Lọc chương trùng liền kề (ưu tiên dài hơn) ---
+    for(let i=0;i<out.length-1;i++){
+      const m1 = out[i].match(/^Chương\s+(\d+):\s*(.*)$/i);
+      const m2 = out[i+1]?.match(/^Chương\s+(\d+):\s*(.*)$/i);
+      if(m1 && m2 && m1[1] === m2[1]){
+        const title1 = (m1[2]||'').trim();
+        const title2 = (m2[2]||'').trim();
+        if(title2.length > title1.length) out[i] = '';
+        else out[i+1] = '';
+      }
+    }
+
+    let joined = out.filter(x=>x.trim()!=='').join('\n\n').trim();
+    joined = joined.split('').map(ch => homoglyphs[ch]??ch).join('');
+    joined = joined.split('').map(ch => translit[ch]??ch).join('');
+    return joined;
+  }
+
+  function renderResult(text){
+    latestNormalized = text;
+    res.innerHTML = text
+      .replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]))
+      .replace(/\n/g,'<br>');
+    updateCounts(text);
+  }
+
+  function updateCounts(text){        
+  const chars = text.length;        
+  const words = text.trim().length
+    ? text.trim().split(/\s+/).length
+    : 0;        
+
+document.getElementById("shareBtn").addEventListener("click", async () => {
+  const text = latestNormalized || res.textContent || '';
+
+  if (!text.trim()) {
+    alert("Không có nội dung để chia sẻ!");
+    return;
+  }
+
+  let name = document.getElementById("fileName")?.value.trim();
+  if (!name) name = "ket-qua";
+
+  const file = new File([text], name + ".txt", {
+    type: "text/plain"
+  });
+
+  // 👉 Nếu hỗ trợ share file
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        title: name,
+        files: [file]
+      });
+    } catch (err) {
+      console.log("Người dùng hủy share");
+    }
+  } else {
+    // 👉 fallback: tải file về
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name + ".txt";
+    a.click();
+
+    alert("Trình duyệt không hỗ trợ share file → đã tải xuống");
+  }
+});
+
+  // Đếm số chương dựa trên dòng "Chương X:"
+  const chapters = (text.match(/^Chương\s+\d+:/gmi) || []).length;
+
+  counts.innerHTML = `${chars} ký tự • ${words} từ • ${chapters} chương • <span id="chapterProgress" style="opacity:.8;">Chương 0/${chapters}</span> • <span id="jumpChapter" style="color:#4fc3f7; cursor:pointer; text-decoration:underline;">xem chương</span>`;        
+}
+
+  function detectIssues(){
+    const text = latestNormalized || res.textContent || '';
+    noticeList.innerHTML='';
+    const found = [];
+    const keywords = ['KKR','GPT','Chivi','Đoạn #','P/S','PS', '/', 'html', 'weibo', 'wechat', 'cầu vé', 'cầu phiếu', 'tác giả', '$', '&', '@', 'edit', 'truyện mới','các bạn', 'số chương', '<', '>', '(*)', '[1]','[2]','[3]','người dịch','chú thích', '*', '#','chương 1','chương 2','chương 4','chương 5','chương 6','chương 7','chương 8','Chương 9','chuong 1','chuong 2','chuong 3','chuong 4','chương 5','chuong 6','chuong 7','chuong 8','chuong 9', '=', '===', '————', '%'];
+
+    for(const k of keywords){
+      const re = new RegExp(escapeRegExp(k),'gi');
+      const matches = [...text.matchAll(re)];
+      if(matches.length) found.push({label:k, term:k, count:matches.length});
+    }
+
+    if(!found.length){
+      const n=document.createElement('div');
+      n.textContent='Không phát hiện bất thường.';
+      n.style.opacity=0.6;
+      noticeList.appendChild(n);
+      return;
+    }
+
+    for(const f of found){
+      const btn=document.createElement('div');
+      btn.className='notice-item';
+      btn.textContent=`⚠️ ${f.label} (${f.count})`;
+      highlightIndex[f.label]=0;
+      btn.onclick=()=>jumpToTerm(f.label);
+      noticeList.appendChild(btn);
+    }
+  }
+
+  function jumpToTerm(term){
+    const textNodes = [];
+    const walker=document.createTreeWalker(res,NodeFilter.SHOW_TEXT,null,false);
+    let node;
+    const re = new RegExp(escapeRegExp(term),'i');
+    while((node=walker.nextNode())){
+      if(re.test(node.nodeValue)) textNodes.push(node);
+    }
+    if(!textNodes.length) return;
+    const idx = highlightIndex[term] % textNodes.length;
+    const nodeSel = textNodes[idx];
+    const match = nodeSel.nodeValue.match(re);
+    if(match){
+      const range=document.createRange();
+      const start=match.index, end=start+match[0].length;
+      range.setStart(nodeSel,start);range.setEnd(nodeSel,end);
+      const mark=document.createElement('mark');
+      mark.style.background='yellow';
+      range.surroundContents(mark);
+      mark.scrollIntoView({behavior:'smooth',block:'center'});
+      setTimeout(()=>mark.replaceWith(mark.textContent),1200);
+      highlightIndex[term]++;
+    }
+  }
+
+  function doNormalize(){        
+  const t = src.value;        
+  if(!t.trim()){
+    res.textContent='';
+    noticeList.innerHTML='';
+    updateCounts('');
+    return;
+  }        
+
+  let norm = normalizeTextCore(t);
+
+// 🔥 1. convert tên (giữ nguyên chữ Trung)
+norm = convertChineseNameVIP(norm);
+
+// 🔥 2. dịch câu (khi chữ Trung còn nguyên)
+norm = translateChineseText(norm);
+
+// 🔥 3. replace cuối cùng
+norm = applyCustomReplace(norm);
+
+  renderResult(norm);        
+  detectIssues();        
+
+  setTimeout(() => {
+    const btn = document.getElementById('jumpChapter');
+    if (btn) btn.onclick = jumpToNextChapter;
+  }, 0);
+}
+  
+
+  async function doCopy(){
+    const text=latestNormalized||res.textContent||'';
+    copyBadge.style.opacity=0;hintBadge.style.opacity=0;
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(text);
+        copyBadge.style.opacity=1;setTimeout(()=>copyBadge.style.opacity=0,2000);
+        return;
+      }
+      throw 1;
+    }catch{
+      try{
+        const ta=document.createElement('textarea');
+        ta.value=text;ta.style.position='fixed';ta.style.left='-9999px';
+        document.body.appendChild(ta);
+        ta.select();document.execCommand('copy');document.body.removeChild(ta);
+        copyBadge.style.opacity=1;setTimeout(()=>copyBadge.style.opacity=0,2000);
+      }catch{hintBadge.style.opacity=1;setTimeout(()=>hintBadge.style.opacity=0,5000);}
+    }
+  }
+  
+  
+  document.getElementById("pickFolder").addEventListener("click", async () => {
+  try {
+    dirHandle = await window.showDirectoryPicker();
+
+    // Hiển thị tên thư mục
+    document.getElementById("folderName").textContent = "📁 " + dirHandle.name;
+
+  } catch (err) {
+    console.log(err);
+  }
+});
+  
+  
+  
+  // ===== LOAD FILE TXT =====
+document.getElementById("fileInput").addEventListener("change", function(e){
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const text = e.target.result;
+    document.getElementById("source").value = text;
+
+    // lưu + xử lý luôn
+    localStorage.setItem('tts_text', text);
+    doNormalize();
+  };
+  reader.readAsText(file, "UTF-8");
+});
+
+
+
+
+document.getElementById("replaceQuote").addEventListener("click", function(){
+  let text = latestNormalized || res.textContent || '';
+
+  if (!text.trim()) return;
+
+  // đổi ' → "
+  text = text.replace(/'/g, '"');
+
+  // render lại
+  latestNormalized = text;
+  res.innerHTML = text
+    .replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]))
+    .replace(/\n/g,'<br>');
+});
+
+
+//điếm chương
+
+function jumpToNextChapter(){
+  const nodes = [];
+  const walker = document.createTreeWalker(res, NodeFilter.SHOW_TEXT, null, false);
+  let node;
+  const re = /^Chương\s+\d+:/i;
+
+  while ((node = walker.nextNode())) {
+    if (re.test(node.nodeValue.trim())) {
+      nodes.push(node);
+    }
+  }
+
+  if (!nodes.length) return;
+
+  const total = nodes.length;
+  const idx = chapterJumpIndex % total;
+  const nodeSel = nodes[idx];
+
+  const range = document.createRange();
+  range.selectNodeContents(nodeSel);
+
+  const mark = document.createElement('mark');
+  mark.style.background = '#00e676';
+  range.surroundContents(mark);
+
+  mark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+  setTimeout(() => {
+    mark.replaceWith(mark.textContent);
+  }, 1200);
+
+  chapterJumpIndex++;
+
+  const progress = document.getElementById('chapterProgress');
+  if (progress) {
+    progress.textContent = `Chương ${idx + 1}/${total}`;
+  }
+}
+
+
+  async function exportTxt(){
+  const text = latestNormalized || res.textContent || '';
+
+  let name = document.getElementById("fileName")?.value.trim();
+  if (!name) name = "ket-qua";
+
+  // 👉 Nếu đã chọn thư mục
+  if (dirHandle) {
+    try {
+      // xin quyền ghi
+      const fileHandle = await dirHandle.getFileHandle(name + ".txt", { create: true });
+      const writable = await fileHandle.createWritable();
+
+      await writable.write(text);
+      await writable.close();
+
+      alert("✅ Đã lưu vào thư mục đã chọn!");
+
+    } catch (err) {
+      console.error(err);
+      alert("❌ Không ghi được file!");
+    }
+
+  } else {
+    // 👉 fallback: tải về
+    const blob = new Blob([text], {type:'text/plain;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name + ".txt";
+    a.click();
+  }
+}
+
+  document.getElementById('normalize').addEventListener('click', doNormalize);
+  document.getElementById('copy').addEventListener('click', doCopy);
+  document.getElementById('exportTxt').addEventListener('click', exportTxt);
+  document.getElementById('reset').addEventListener('click', ()=>{
+    src.value='';localStorage.removeItem('tts_text');
+    latestNormalized='';res.textContent='';noticeList.innerHTML='';
+    updateCounts('');
+  });
+  src.addEventListener('paste',()=>setTimeout(doNormalize,300));
+
+document.getElementById('undoBtn').onclick = undoSource;
+document.getElementById('redoBtn').onclick = redoSource;
+
+
+})();
+
+let learnedNames = JSON.parse(localStorage.getItem("cn_names") || "{}");
+
+function saveLearned(){
+  localStorage.setItem("cn_names", JSON.stringify(learnedNames));
+}
+
+function toggleNameTool(){
+  const box = document.getElementById("nameBox");
+  box.style.display = box.style.display === "none" ? "block" : "none";
+  loadNameEditor();
+}
+
+function loadNameEditor(){
+  const arr = [];
+  for(let k in learnedNames){
+    arr.push(k + "|" + learnedNames[k]);
+  }
+  document.getElementById("nameEditor").value = arr.join("\n");
+}
+
+function saveNameEditor(){
+  const raw = document.getElementById("nameEditor").value;
+  const lines = raw.split("\n");
+  learnedNames = {};
+
+  lines.forEach(line=>{
+    if(!line.includes("|")) return;
+    let [k,v] = line.split("|");
+    learnedNames[k.trim()] = v.trim();
+  });
+
+  saveLearned();
+  alert("Đã lưu!");
+}
+
+function exportNames(){
+  const blob = new Blob([JSON.stringify(learnedNames,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = "names.json";
+  a.click();
+}
+
+function importNames(){
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".json";
+
+  input.onchange = e=>{
+    const file = e.target.files[0];
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      learnedNames = JSON.parse(reader.result);
+      saveLearned();
+      alert("Import xong!");
+    };
+    reader.readAsText(file);
+  };
+
+  input.click();
+}
+
+function clearNames(){
+  if(confirm("Xóa toàn bộ tên đã học?")){
+    learnedNames = {};
+    saveLearned();
+    loadNameEditor();
+  }
+}
+let enableCN = true;
+
+function convertChineseNameVIP(text){
+
+  if(!enableCN) return text;
+
+  const surnameMap = new Map([
+    ["司马","Tư Mã"],["欧阳","Âu Dương"],["诸葛","Chư Cát"],
+    ["上官","Thượng Quan"],["夏侯","Hạ Hầu"],["慕容","Mộ Dung"],
+
+    // 👉 thêm họ đơn
+    ["赵","Triệu"],["李","Lý"],["王","Vương"],["刘","Lưu"],
+    ["张","Trương"],["杨","Dương"]
+  ]);
+
+  const nameMap = new Map([
+    ["云","Vân"],["白","Bạch"],["亮","Lượng"],["懿","Ý"],["复","Phục"]
+  ]);
+
+  return text.replace(/([\u4e00-\u9fa5]{2,4})(?=[^\u4e00-\u9fa5]|$)/g, (match)=>{
+
+    // 🔥 nếu đã học
+    if(learnedNames[match]) return learnedNames[match];
+
+    // 👉 họ kép trước
+    for(let [han,viet] of surnameMap){
+      if(han.length > 1 && match.startsWith(han)){
+        let rest = match.slice(han.length);
+        let result = viet;
+
+        for(let ch of rest){
+          result += " " + (nameMap.get(ch) || ch);
+        }
+
+        learnedNames[match] = result;
+        saveLearned();
+        return result;
+      }
+    }
+
+    // 👉 họ đơn
+    const first = match[0];
+    if(surnameMap.has(first)){
+      let result = surnameMap.get(first);
+
+      for(let i=1;i<match.length;i++){
+        const ch = match[i];
+        result += " " + (nameMap.get(ch) || ch);
+      }
+
+      learnedNames[match] = result;
+      saveLearned();
+      return result;
+    }
+
+    return match;
+  });
+  
+}
+
+// 🧠 bộ nhớ tự học
+let learnedWords = JSON.parse(localStorage.getItem("cn_words") || "{}");
+
+function saveWords(){
+  localStorage.setItem("cn_words", JSON.stringify(learnedWords));
+}
+
+function translateChineseText(text){
+
+  if(!enableCN) return text;
+
+  // ===== PASS 0: PROTECT =====
+  text = text.replace(/([A-Za-z0-9]+)/g, "§§$1§§");
+
+  // ===== PASS 1: LOAD CACHE =====
+  let nameCache = learnedNames || {};
+  let wordCache = learnedWords || {};
+
+  // ===== PASS 2: NAME ENGINE FULL =====
+  const multiSurname = [
+    ["欧阳","Âu Dương"],["诸葛","Chư Cát"],["司马","Tư Mã"],
+    ["上官","Thượng Quan"],["夏侯","Hạ Hầu"],["慕容","Mộ Dung"],
+    ["轩辕","Hiên Viên"],["东方","Đông Phương"],["令狐","Lệnh Hồ"],
+    ["南宫","Nam Cung"],["独孤","Độc Cô"],["百里","Bách Lý"]
+  ];
+
+  const surnameStr = "赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦许何吕施张孔曹严华金魏陶姜戚谢邹喻苏潘葛范彭郎鲁韦马苗方任袁柳唐罗薛伍余米贝姚孟顾尹江钟傅邓洪汤黄邱夏蔡田樊胡凌霍虞万支卢莫房裴陆荣翁荀羊於惠甄曲封段富焦巴牧山谷车侯宫宁仇栾甘厉武符刘龙叶";
+
+  const nameChar = {
+    "云":"Vân","天":"Thiên","风":"Phong","月":"Nguyệt","雪":"Tuyết",
+    "雷":"Lôi","龙":"Long","虎":"Hổ","阳":"Dương","阴":"Âm",
+    "强":"Cường","刚":"Cương","明":"Minh","华":"Hoa","飞":"Phi",
+    "宇":"Vũ","轩":"Hiên","辰":"Thần","凡":"Phàm","尘":"Trần",
+    "寒":"Hàn","炎":"Viêm","青":"Thanh","玄":"Huyền","剑":"Kiếm",
+    "山":"Sơn","海":"Hải","峰":"Phong","东":"Đông","南":"Nam",
+    "西":"Tây","北":"Bắc","浩":"Hạo","杰":"Kiệt","凯":"Khải",
+    "亮":"Lượng","伟":"Vĩ","子":"Tử","灵":"Linh","儿":"Nhi",
+    "冰":"Băng","霜":"Sương","然":"Nhiên","成":"Thành","安":"An",
+    "乐":"Lạc","川":"Xuyên","尘":"Trần","玄":"Huyền"
+  };
+
+  function isName(m){
+    if(/修炼|灵气|攻击|系统|突破|丹田|经脉/.test(m)) return false;
+    return true;
+  }
+
+  text = text.replace(/([\u4e00-\u9fa5]{2,5})/g, (m)=>{
+
+    if(nameCache[m]) return "¤¤"+nameCache[m]+"¤¤";
+    if(!isName(m)) return m;
+
+    for(let [han,viet] of multiSurname){
+      if(m.startsWith(han)){
+        let rest = m.slice(han.length);
+        let out = viet;
+        for(let ch of rest){
+          out += " " + (nameChar[ch] || ch);
+        }
+        nameCache[m] = out;
+        return "¤¤"+out+"¤¤";
+      }
+    }
+
+    if(surnameStr.includes(m[0])){
+      let out = m[0];
+      for(let i=1;i<m.length;i++){
+        out += " " + (nameChar[m[i]] || m[i]);
+      }
+      nameCache[m] = out;
+      return "¤¤"+out+"¤¤";
+    }
+
+    return m;
+  });
+
+  // ===== PASS 3: SIÊU TỪ ĐIỂN =====
+  const phrases = [
+  
+  
+   // ===== 👥 XƯNG HÔ / MỐI QUAN HỆ =====
+
+// ===== ta – ngươi (chuẩn cổ trang) =====
+["我","ta"],
+["你","ngươi"],
+["他","hắn"],
+["她","nàng"],
+["他们","bọn họ"],
+["我们","chúng ta"],
+
+// ===== kính ngữ =====
+["阁下","các hạ"],
+["道友","đạo hữu"],
+["前辈","tiền bối"],
+["晚辈","vãn bối"],
+["大人","đại nhân"],
+["尊上","tôn thượng"],
+["掌门","chưởng môn"],
+
+// ===== giang hồ =====
+["兄台","huynh đài"],
+["兄弟","huynh đệ"],
+["小子","tiểu tử"],
+["老夫","lão phu"],
+["老子","lão tử"],
+["本座","bổn tọa"],
+["本王","bổn vương"],
+["本尊","bổn tôn"],
+
+// ===== quan hệ thân thiết =====
+["师父","sư phụ"],
+["师尊","sư tôn"],
+["师兄","sư huynh"],
+["师弟","sư đệ"],
+["师姐","sư tỷ"],
+["师妹","sư muội"],
+
+// ===== gia tộc =====
+["父亲","phụ thân"],
+["母亲","mẫu thân"],
+["爷爷","gia gia"],
+["奶奶","nãi nãi"],
+["兄长","huynh trưởng"],
+["妹妹","muội muội"],
+
+// ===== tình cảm =====
+["公子","công tử"],
+["姑娘","cô nương"],
+["夫君","phu quân"],
+["娘子","nương tử"],
+["爱人","người yêu"] ,
+
+// ===== khinh thường =====
+["小子","thằng nhóc"],
+["家伙","tên kia"],
+["东西","thứ đó"],
+["废物","phế vật"],
+
+// ===== quyền lực =====
+["陛下","bệ hạ"],
+["皇上","hoàng thượng"],
+["王爷","vương gia"],
+["殿下","điện hạ"],
+
+// ===== tự xưng cao =====
+["本座","bổn tọa"],
+["本尊","bổn tôn"],
+["本帝","bổn đế"],
+["本圣","bổn thánh"],
+
+// ===== nữ xưng =====
+["本姑娘","bổn cô nương"],
+["本小姐","bổn tiểu thư"],
+["奴家","nô gia"],
+
+// ===== nhóm =====
+["诸位","chư vị"],
+["各位","các vị"],
+["众人","mọi người"],
+["众弟子","chúng đệ tử"],
+
+// ===== mối quan hệ xã hội =====
+["朋友","bằng hữu"],
+["敌人","địch nhân"],
+["仇人","cừu nhân"],
+["同门","đồng môn"],
+["外人","người ngoài"],
+   
+   
+   // ===== 🐉 TÊN TUYỆT HỌC / THẦN THÔNG =====
+
+// ===== kiếm pháp =====
+["九天剑诀","Cửu Thiên Kiếm Quyết"],
+["太虚剑经","Thái Hư Kiếm Kinh"],
+["万剑归宗","Vạn Kiếm Quy Tông"],
+["诛仙剑阵","Tru Tiên Kiếm Trận"],
+["无极剑道","Vô Cực Kiếm Đạo"],
+
+// ===== đao pháp =====
+["灭世刀法","Diệt Thế Đao Pháp"],
+["霸天刀诀","Bá Thiên Đao Quyết"],
+["修罗刀意","Tu La Đao Ý"],
+
+// ===== quyền / chưởng =====
+["降龙十八掌","Hàng Long Thập Bát Chưởng"],
+["九阴神掌","Cửu Âm Thần Chưởng"],
+["混元无极拳","Hỗn Nguyên Vô Cực Quyền"],
+
+// ===== thân pháp =====
+["凌波微步","Lăng Ba Vi Bộ"],
+["幻影身法","Huyễn Ảnh Thân Pháp"],
+["天行步","Thiên Hành Bộ"],
+
+// ===== nội công =====
+["九阳神功","Cửu Dương Thần Công"],
+["太上忘情诀","Thái Thượng Vong Tình Quyết"],
+["混沌造化功","Hỗn Độn Tạo Hóa Công"],
+
+// ===== thần thông =====
+["大荒吞天诀","Đại Hoang Thôn Thiên Quyết"],
+["九转轮回诀","Cửu Chuyển Luân Hồi Quyết"],
+["吞天噬地","Thôn Thiên Phệ Địa"],
+["掌控生死","Chưởng Khống Sinh Tử"],
+
+// ===== pháp tắc =====
+["时间法则","Pháp Tắc Thời Gian"],
+["空间法则","Pháp Tắc Không Gian"],
+["生死法则","Pháp Tắc Sinh Tử"],
+["轮回法则","Pháp Tắc Luân Hồi"],
+["毁灭法则","Pháp Tắc Hủy Diệt"],
+
+// ===== bí kíp =====
+["上古秘典","Thượng Cổ Bí Điển"],
+["无上心经","Vô Thượng Tâm Kinh"],
+["天道真解","Thiên Đạo Chân Giải"],
+["万法真经","Vạn Pháp Chân Kinh"],
+
+// ===== cấm thuật =====
+["禁忌之术","Cấm Kỵ Chi Thuật"],
+["血祭大法","Huyết Tế Đại Pháp"],
+["燃魂秘术","Nhiên Hồn Bí Thuật"],
+["逆天改命术","Nghịch Thiên Cải Mệnh Thuật"],
+
+// ===== trận pháp =====
+["九宫八卦阵","Cửu Cung Bát Quái Trận"],
+["诛天灭地阵","Tru Thiên Diệt Địa Trận"],
+["万灵封天阵","Vạn Linh Phong Thiên Trận"],
+
+// ===== cao cấp (main/boss) =====
+["混沌开天诀","Hỗn Độn Khai Thiên Quyết"],
+["一念镇天","Nhất Niệm Trấn Thiên"],
+["万界归一","Vạn Giới Quy Nhất"],
+["大道无极","Đại Đạo Vô Cực"], 
+  
+  // ===== 🐉 TUYỆT HỌC / BÍ KÍP / THẦN THÔNG =====
+
+// ===== bí kíp =====
+["秘籍","bí kíp"],
+["功法","công pháp"],
+["修炼功法","công pháp tu luyện"],
+["心法","tâm pháp"],
+["上古功法","công pháp thượng cổ"],
+["失传已久","đã thất truyền từ lâu"],
+["绝世秘籍","bí kíp tuyệt thế"],
+["无上心法","tâm pháp vô thượng"],
+["修炼之法","phương pháp tu luyện"],
+
+// ===== tuyệt học =====
+["绝学","tuyệt học"],
+["无上绝学","tuyệt học vô thượng"],
+["镇派绝学","tuyệt học trấn phái"],
+["绝世武学","võ học tuyệt thế"],
+["独门绝技","độc môn tuyệt kỹ"],
+["秘术","bí thuật"],
+["禁术","cấm thuật"],
+["杀招","sát chiêu"],
+
+// ===== thần thông =====
+["神通","thần thông"],
+["大神通","đại thần thông"],
+["无上神通","thần thông vô thượng"],
+["天赋神通","thần thông thiên phú"],
+["血脉神通","thần thông huyết mạch"],
+["觉醒神通","thức tỉnh thần thông"],
+["施展神通","thi triển thần thông"],
+["神通广大","thần thông quảng đại"],
+
+// ===== pháp thuật =====
+["法术","pháp thuật"],
+["仙术","tiên thuật"],
+["道术","đạo thuật"],
+["秘法","bí pháp"],
+["术法","thuật pháp"],
+["禁法","cấm pháp"],
+
+// ===== pháp tắc =====
+["法则","pháp tắc"],
+["天地法则","pháp tắc thiên địa"],
+["掌控法则","nắm giữ pháp tắc"],
+["领悟法则","lĩnh ngộ pháp tắc"],
+["法则之力","lực lượng pháp tắc"],
+["时间法则","pháp tắc thời gian"],
+["空间法则","pháp tắc không gian"],
+["生死法则","pháp tắc sinh tử"],
+
+// ===== đạo =====
+["大道","đại đạo"],
+["天道","thiên đạo"],
+["道法","đạo pháp"],
+["道韵","đạo vận"],
+["道意","ý cảnh của đạo"],
+["悟道","ngộ đạo"],
+["证道","chứng đạo"],
+
+// ===== kích hoạt / thi triển =====
+["催动","thúc động"],
+["运转","vận chuyển"],
+["施展","thi triển"],
+["爆发","bộc phát"],
+["引动天地之力","dẫn động lực lượng trời đất"],
+["借天地之势","mượn thế trời đất"],
+
+// ===== sức mạnh =====
+["威力无穷","uy lực vô cùng"],
+["毁天灭地","hủy thiên diệt địa"],
+["撼动天地","lay động trời đất"],
+["惊天动地","kinh thiên động địa"],
+["威震八方","uy chấn bát phương"],
+
+// ===== cảnh giới cao =====
+["登峰造极","đạt đến đỉnh cao"],
+["出神入化","xuất thần nhập hóa"],
+["炉火纯青","lô hỏa thuần thanh"],
+["臻至化境","đạt tới hóa cảnh"],
+
+// ===== mô tả hiệu ứng =====
+["光芒大盛","quang mang bùng phát"],
+["气势滔天","khí thế ngập trời"],
+["虚空崩裂","hư không vỡ vụn"],
+["天地变色","trời đất biến sắc"],
+["空间扭曲","không gian vặn vẹo"],
+
+// ===== lĩnh ngộ =====
+["顿悟神通","đốn ngộ thần thông"],
+["领悟绝学","lĩnh ngộ tuyệt học"],
+["参透功法","tham thấu công pháp"],
+["悟出一式","ngộ ra một chiêu"],
+
+// ===== truyền thừa =====
+["传承","truyền thừa"],
+["上古传承","truyền thừa thượng cổ"],
+["获得传承","nhận được truyền thừa"],
+["传承之地","nơi truyền thừa"],
+["继承衣钵","kế thừa y bát"],
+
+// ===== bảo vật liên quan =====
+["法宝","pháp bảo"],
+["灵宝","linh bảo"],
+["至宝","chí bảo"],
+["神器","thần khí"],
+["仙器","tiên khí"],
+
+// ===== câu chất =====
+["此术一出，天地皆惊","thuật này vừa xuất, trời đất kinh động"],
+["这一招，足以灭世","chiêu này đủ để diệt thế"],
+["神通一现，万物臣服","thần thông xuất hiện, vạn vật thần phục"],
+["掌控法则者，为天地之主","kẻ nắm giữ pháp tắc là chủ của trời đất"],
+
+// ===== combo chiến đấu =====
+["一式轰出","một chiêu đánh ra"],
+["接连施展","liên tục thi triển"],
+["连环杀招","sát chiêu liên hoàn"],
+["威势层层叠加","uy thế chồng chất"],
+
+// ===== boss level =====
+["举手投足间","giơ tay nhấc chân"],
+["皆为神通","đều là thần thông"],
+["一念之间","trong một niệm"],
+["镇压一切","trấn áp tất cả"], 
+  
+  
+  // ===== ⚔️ VÕ HIỆP FULL =====
+
+// ===== quyền pháp =====
+["拳风呼啸","quyền phong rít gào"],
+["拳影重重","quyền ảnh trùng trùng"],
+["一拳直出","một quyền đánh thẳng"],
+["拳势如山","quyền thế như núi"],
+["拳劲爆发","quyền kình bộc phát"],
+
+// ===== chưởng pháp =====
+["掌风凌厉","chưởng phong sắc bén"],
+["掌影翻飞","chưởng ảnh tung bay"],
+["一掌拍下","một chưởng đánh xuống"],
+["掌力雄厚","chưởng lực hùng hậu"],
+
+// ===== kiếm pháp =====
+["剑走轻灵","kiếm pháp linh hoạt"],
+["剑势如虹","kiếm thế như cầu vồng"],
+["剑光如电","kiếm quang như điện"],
+["剑出如龙","kiếm xuất như rồng"],
+["剑影纷飞","kiếm ảnh bay loạn"],
+
+// ===== đao pháp =====
+["刀势沉猛","đao thế trầm mãnh"],
+["刀法凌厉","đao pháp sắc bén"],
+["一刀劈下","một đao bổ xuống"],
+["刀光纵横","đao quang tung hoành"],
+
+// ===== thương pháp =====
+["枪出如龙","thương xuất như rồng"],
+["枪影如雨","thương ảnh như mưa"],
+["一枪刺出","một thương đâm ra"],
+["枪势凌厉","thương thế sắc bén"],
+
+// ===== ám khí =====
+["暗器飞出","ám khí bay ra"],
+["飞针破空","phi châm xé gió"],
+["袖中暗器","ám khí trong tay áo"],
+["无声无息","vô thanh vô tức"],
+["直取要害","đánh thẳng yếu hại"],
+
+// ===== thân pháp =====
+["身法诡异","thân pháp quỷ dị"],
+["步法灵活","bộ pháp linh hoạt"],
+["脚步轻盈","bước chân nhẹ nhàng"],
+["腾挪闪避","di chuyển né tránh"],
+["身影飘忽","thân ảnh phiêu hốt"],
+
+// ===== nội công =====
+["内力运转","nội lực vận chuyển"],
+["真气流转","chân khí lưu chuyển"],
+["气沉丹田","khí trầm đan điền"],
+["内劲爆发","nội kình bộc phát"],
+["真气护体","chân khí hộ thể"],
+
+// ===== đối chiêu =====
+["见招拆招","thấy chiêu phá chiêu"],
+["以攻对攻","lấy công đối công"],
+["以守为攻","lấy thủ làm công"],
+["招招致命","chiêu chiêu chí mạng"],
+["攻守兼备","công thủ toàn diện"],
+
+// ===== áp sát =====
+["贴身近战","cận chiến áp sát"],
+["瞬间逼近","áp sát trong chớp mắt"],
+["直取中门","đánh thẳng trung môn"],
+["攻其不备","đánh lúc không phòng bị"],
+
+// ===== điểm huyệt =====
+["点穴","điểm huyệt"],
+["封住穴道","phong bế huyệt đạo"],
+["一指点出","một chỉ điểm ra"],
+["直封经脉","phong thẳng kinh mạch"],
+
+// ===== phá chiêu =====
+["破招","phá chiêu"],
+["一招破敌","một chiêu phá địch"],
+["招式被破","chiêu thức bị phá"],
+["瞬间看破","nhìn thấu trong chớp mắt"],
+
+// ===== cao thủ =====
+["高手过招","cao thủ giao đấu"],
+["招式精妙","chiêu thức tinh diệu"],
+["武学造诣","tạo nghệ võ học"],
+["登峰造极","đạt tới đỉnh cao"],
+
+// ===== khí thế =====
+["气势逼人","khí thế áp bức"],
+["杀气腾腾","sát khí bừng bừng"],
+["气场全开","khí tràng mở hết"],
+
+// ===== kết thúc =====
+["一招制敌","một chiêu chế địch"],
+["当场击败","đánh bại tại chỗ"],
+["胜负已分","thắng bại đã phân"],
+
+// ===== kỹ năng đặc trưng =====
+["轻功","khinh công"],
+["内功","nội công"],
+["外功","ngoại công"],
+["绝学","tuyệt học"],
+["秘技","bí kỹ"], 
+  
+  // ===== 😏 PHONG LƯU / ĐA TÌNH =====
+
+// ===== khí chất lãng tử =====
+["风流倜傥","phong lưu tiêu sái"],
+["玉树临风","ngọc thụ lâm phong"],
+["风度翩翩","phong độ nhẹ nhàng"],
+["潇洒不羁","tiêu sái bất kham"],
+["气质非凡","khí chất phi phàm"],
+["举止优雅","cử chỉ ưu nhã"],
+
+// ===== ánh mắt / biểu cảm =====
+["眼含笑意","trong mắt mang ý cười"],
+["目光温柔","ánh mắt dịu dàng"],
+["含情脉脉","tình ý dạt dào"],
+["似笑非笑","cười như không cười"],
+["目光灼灼","ánh mắt nóng bỏng"],
+["眼神暧昧","ánh mắt ám muội"],
+
+// ===== trêu chọc nữ =====
+["调笑道","trêu chọc nói"],
+["戏谑道","đùa cợt nói"],
+["坏笑","cười xấu xa"],
+["意味深长地看着","nhìn với ý vị sâu xa"],
+["带着几分玩味","mang theo vài phần trêu đùa"],
+
+// ===== lời tán tỉnh =====
+["姑娘真是美若天仙","cô nương thật đẹp như tiên"],
+["世间少有","hiếm thấy trên đời"],
+["让人心动","khiến lòng người rung động"],
+["一见倾心","vừa gặp đã si mê"],
+["倾国倾城","khuynh quốc khuynh thành"],
+
+// ===== lời nói mập mờ =====
+["你是在关心我吗","nàng đang quan tâm ta sao"],
+["莫非对我有意","chẳng lẽ có ý với ta"],
+["不如跟我走","không bằng theo ta đi"],
+["我可不会负责","ta không chịu trách nhiệm đâu"],
+["你这样让我很为难","nàng như vậy khiến ta khó xử"],
+
+// ===== hành động gần gũi =====
+["轻轻靠近","nhẹ nhàng tiến lại gần"],
+["伸手拦住","đưa tay chặn lại"],
+["贴近耳边","kề sát bên tai"],
+["低声细语","nói nhỏ bên tai"],
+["气息相闻","hơi thở gần kề"],
+
+// ===== phản ứng nữ =====
+["羞红了脸","xấu hổ đỏ mặt"],
+["娇嗔道","hờn dỗi nói"],
+["瞪了他一眼","liếc hắn một cái"],
+["轻哼一声","khẽ hừ một tiếng"],
+["心中一阵慌乱","trong lòng rối loạn"],
+
+// ===== phong lưu đa tình =====
+["四处留情","khắp nơi lưu tình"],
+["多情种子","kẻ đa tình"],
+["见一个爱一个","gặp ai cũng thích"],
+["情债累累","tình nợ chồng chất"],
+["桃花运不断","đào hoa không dứt"],
+
+// ===== kiểu bad boy =====
+["玩世不恭","coi đời như trò đùa"],
+["嘴角带着坏笑","khóe miệng mang nụ cười xấu xa"],
+["眼神轻佻","ánh mắt lả lơi"],
+["语气轻浮","giọng điệu bông đùa"],
+
+// ===== câu chất phong lưu =====
+["美人当前，岂能辜负","mỹ nhân trước mặt, sao có thể phụ"],
+["人生苦短，及时行乐","đời người ngắn ngủi, hãy tận hưởng"],
+["良辰美景，不可辜负","thời khắc đẹp, không thể bỏ lỡ"],
+
+// ===== trạng thái nội tâm =====
+["心中一荡","trong lòng xao động"],
+["不由心动","không khỏi rung động"],
+["有些心猿意马","tâm trí xao động"],
+["难以自持","khó mà tự chủ"],
+
+// ===== lãng tử cô độc =====
+["看似多情实则无情","trông đa tình nhưng thực vô tình"],
+["从不为情所困","chưa từng bị tình ràng buộc"],
+["笑看红尘","cười nhìn hồng trần"],
+["一切不过过眼云烟","tất cả chỉ là mây bay thoáng qua"], 
+  
+  // ===== ⚔️ CÂU NÓI KINH ĐIỂN =====
+
+// ===== kinh điển chuẩn =====
+["三十年河东，三十年河西","ba mươi năm Hà Đông, ba mươi năm Hà Tây"],
+["莫欺少年穷","đừng khinh thiếu niên nghèo"],
+["风水轮流转","phong thủy luân chuyển"],
+["成王败寇","thành vương bại khấu"],
+["强者为尊","kẻ mạnh làm tôn"],
+
+// ===== main bá đạo =====
+["我命由我，不由天","mệnh ta do ta, không do trời"],
+["天若压我，我便破天","trời nếu ép ta, ta liền phá trời"],
+["地若挡我，我便碎地","đất nếu cản ta, ta liền nghiền đất"],
+["谁敢阻我","ai dám cản ta"],
+["挡我者死","kẻ cản ta chết"],
+
+// ===== khí chất ngầu =====
+["我这一生，不弱于人","đời ta không kém ai"],
+["从不低头","chưa từng cúi đầu"],
+["宁死不屈","thà chết không khuất"],
+["一战成名","một trận thành danh"],
+["一念灭敌","một niệm diệt địch"],
+
+// ===== coi thường thiên hạ =====
+["天下皆可杀","thiên hạ đều có thể giết"],
+["无人能敌","không ai có thể địch"],
+["举世无敌","vô địch thiên hạ"],
+["横扫一切","quét ngang tất cả"],
+
+// ===== nghịch thiên =====
+["逆天而行","nghịch thiên mà đi"],
+["我偏要逆天","ta cứ muốn nghịch thiên"],
+["天又如何","trời thì đã sao"],
+["与天争锋","tranh phong với trời"],
+
+// ===== phản đòn =====
+["你算什么东西","ngươi là cái thá gì"],
+["现在轮到我了","giờ đến lượt ta"],
+["刚才不过热身","vừa rồi chỉ là khởi động"],
+["真正的战斗，现在开始","trận chiến thật sự, bây giờ mới bắt đầu"],
+
+// ===== triết lý mạnh =====
+["强者生，弱者死","kẻ mạnh sống, kẻ yếu chết"],
+["生死看淡，不服就干","sinh tử xem nhẹ, không phục thì đánh"],
+["一切靠实力说话","tất cả dựa vào thực lực"],
+
+// ===== câu “lạnh” =====
+["说完了？","nói xong chưa?"],
+["然后呢？","rồi sao nữa?"],
+["就这？","chỉ vậy thôi à?"],
+["太弱了","quá yếu"],
+["让我失望","khiến ta thất vọng"],
+
+// ===== kết liễu =====
+["到此为止","kết thúc tại đây"],
+["该结束了","nên kết thúc rồi"],
+["送你上路","tiễn ngươi lên đường"],
+["这一击，取你性命","đòn này, lấy mạng ngươi"],
+
+// ===== huyền huyễn =====
+["我即是天","ta chính là trời"],
+["我为主宰","ta là chủ tể"],
+["天地不仁","trời đất bất nhân"],
+["万物为刍狗","vạn vật như cỏ rác"], 
+  
+  
+  // ===== 📜 THƠ VĂN / KINH PHẬT NÂNG CAO =====
+
+// ===== kinh phật kinh điển =====
+["一切有为法，如梦幻泡影","mọi pháp hữu vi, như mộng huyễn bọt bóng"],
+["如露亦如电，应作如是观","như sương như điện, nên quán như vậy"],
+["色即是空，空即是色","sắc tức là không, không tức là sắc"],
+["万法皆空","vạn pháp giai không"],
+["诸行无常","chư hành vô thường"],
+["诸法无我","chư pháp vô ngã"],
+["涅槃寂静","niết bàn tịch tĩnh"],
+
+// ===== thiền ngữ =====
+["一念成佛，一念成魔","một niệm thành Phật, một niệm thành ma"],
+["放下即是解脱","buông xuống tức là giải thoát"],
+["执念成魔","chấp niệm thành ma"],
+["心魔难除","tâm ma khó diệt"],
+["道由心生","đạo do tâm sinh"],
+["心生则万法生","tâm sinh thì vạn pháp sinh"],
+["心灭则万法灭","tâm diệt thì vạn pháp diệt"],
+
+// ===== câu đối / song hành =====
+["生死轮回，因果报应","sinh tử luân hồi, nhân quả báo ứng"],
+["强者为尊，弱者为食","kẻ mạnh làm tôn, kẻ yếu bị nuốt"],
+["天道无情，大道无形","thiên đạo vô tình, đại đạo vô hình"],
+["风云变幻，乾坤逆转","phong vân biến ảo, càn khôn đảo chuyển"],
+["花开花落，云卷云舒","hoa nở hoa tàn, mây cuộn mây tan"],
+
+// ===== thơ cổ phong =====
+["月下独行","một mình dưới trăng"],
+["仗剑天涯","vác kiếm nơi chân trời"],
+["一剑断山河","một kiếm chém đứt sơn hà"],
+["笑看风云","cười nhìn phong vân"],
+["独步天下","một mình bước khắp thiên hạ"],
+
+// ===== thi vị nâng cao =====
+["清风明月","gió thanh trăng sáng"],
+["孤影随行","bóng cô độc theo chân"],
+["长夜漫漫","đêm dài vô tận"],
+["天地苍茫","trời đất mênh mang"],
+["一人一剑","một người một kiếm"],
+
+// ===== cảnh giới cao =====
+["与天同寿","sống cùng trời đất"],
+["与道合一","hợp nhất với đạo"],
+["超脱轮回","siêu thoát luân hồi"],
+["踏破虚空","đạp phá hư không"],
+["逆天而行","nghịch thiên mà đi"],
+
+// ===== lời cao nhân =====
+["老夫一生行事","lão phu cả đời hành sự"],
+["何须向人解释","cần gì giải thích với người"],
+["你可曾明白","ngươi có từng hiểu"],
+["这便是道","đây chính là đạo"],
+["一切皆有定数","mọi thứ đều có định số"],
+
+// ===== kết hợp ngộ đạo =====
+["一念之间，天地变色","trong một niệm, trời đất biến sắc"],
+["大道至简，返璞归真","đại đạo giản đơn, phản phác quy chân"],
+["万法归一，道在其中","vạn pháp quy nhất, đạo ở trong đó"],
+
+// ===== câu “chất truyện” =====
+["这一剑，斩尽天下不平","một kiếm này, chém hết bất bình thiên hạ"],
+["我命由我，不由天","mệnh ta do ta, không do trời"],
+["既然天地不容我","nếu trời đất không dung ta"],
+["那我便逆了这天","vậy ta liền nghịch thiên này"],
+
+// ===== thiền sâu =====
+["静坐常思己过","tĩnh tọa thường nghĩ lỗi mình"],
+["闲谈莫论人非","nhàn đàm chớ luận lỗi người"],
+["心若不动","tâm nếu không động"],
+["风又奈何","gió cũng chẳng làm gì được"],
+
+// ===== trạng thái siêu nhiên =====
+["仿佛融入天地","như hòa vào trời đất"],
+["天地与我同在","trời đất cùng tồn tại với ta"],
+["万物皆可为道","vạn vật đều có thể là đạo"],
+["一切尽在掌控","mọi thứ đều trong tầm tay"], 
+  
+  // ===== 🧘 ĐỐN NGỘ / NGỘ ĐẠO =====
+
+// ===== khoảnh khắc giác ngộ =====
+["忽然明悟","đột nhiên minh ngộ"],
+["瞬间明悟","trong chớp mắt ngộ ra"],
+["心中顿悟","trong lòng đốn ngộ"],
+["当场顿悟","tại chỗ đốn ngộ"],
+["豁然开朗","bỗng nhiên thông suốt"],
+["恍然大悟","chợt đại ngộ"],
+["一朝顿悟","một sớm đốn ngộ"],
+
+// ===== trạng thái tâm =====
+["心境提升","tâm cảnh nâng cao"],
+["心境蜕变","tâm cảnh lột xác"],
+["心境升华","tâm cảnh thăng hoa"],
+["心神通明","tâm thần thông suốt"],
+["念头通达","ý niệm thông đạt"],
+["灵台清明","linh đài thanh minh"],
+
+// ===== hiểu đạo =====
+["悟道","ngộ đạo"],
+["参悟大道","tham ngộ đại đạo"],
+["领悟法则","lĩnh ngộ pháp tắc"],
+["感悟天地","cảm ngộ thiên địa"],
+["明悟本心","minh ngộ bản tâm"],
+["看透本质","nhìn thấu bản chất"],
+
+// ===== biến đổi tu vi =====
+["修为大进","tu vi đại tiến"],
+["实力暴涨","thực lực tăng vọt"],
+["境界突破","cảnh giới đột phá"],
+["瓶颈松动","bình cảnh dao động"],
+["一举突破","một lần đột phá"],
+
+// ===== dị tượng =====
+["天地异象","dị tượng trời đất"],
+["天地共鸣","trời đất cộng minh"],
+["大道轰鸣","đại đạo vang dội"],
+["虚空震动","hư không chấn động"],
+["灵气汇聚","linh khí hội tụ"],
+
+// ===== ánh sáng / đạo quang =====
+["一道灵光闪过","một đạo linh quang lóe lên"],
+["脑海中灵光一闪","trong đầu lóe lên linh quang"],
+["似有所悟","dường như có điều ngộ ra"],
+["若有所思","như đang suy ngẫm"],
+
+// ===== lời ngộ đạo =====
+["原来如此","thì ra là vậy"],
+["原来这就是","thì ra đây chính là"],
+["一切皆明","mọi thứ đều sáng tỏ"],
+["终于明白","cuối cùng đã hiểu"],
+["道在其中","đạo ở trong đó"],
+
+// ===== triết lý sâu =====
+["一念通达","một niệm thông đạt"],
+["大道至简","đại đạo giản đơn"],
+["返璞归真","phản phác quy chân"],
+["万法归一","vạn pháp quy nhất"],
+["大道无形","đại đạo vô hình"],
+
+// ===== trạng thái thiền sâu =====
+["进入顿悟状态","tiến vào trạng thái đốn ngộ"],
+["沉浸其中","chìm đắm trong đó"],
+["忘却一切","quên đi tất cả"],
+["与天地融为一体","hòa làm một với trời đất"],
+
+// ===== kết hợp combat + ngộ =====
+["战斗中顿悟","đốn ngộ trong chiến đấu"],
+["生死之间顿悟","đốn ngộ giữa sinh tử"],
+["危机之中突破","đột phá trong nguy cơ"],
+["绝境中爆发","bộc phát trong tuyệt cảnh"], 
+  
+  
+  // ===== 📜 VĂN THƠ / KINH PHẬT / CỔ PHONG =====
+
+// ===== kinh phật =====
+["阿弥陀佛","A Di Đà Phật"],
+["善哉善哉","thiện tai thiện tai"],
+["罪过罪过","tội lỗi tội lỗi"],
+["佛曰","Phật nói"],
+["施主","thí chủ"],
+["贫僧","bần tăng"],
+["出家人不打诳语","người xuất gia không nói dối"],
+["苦海无边","biển khổ vô biên"],
+["回头是岸","quay đầu là bờ"],
+["因果循环","nhân quả luân hồi"],
+["善恶有报","thiện ác hữu báo"],
+["放下屠刀","buông đao đồ tể"],
+["立地成佛","lập địa thành Phật"],
+
+// ===== đạo lý =====
+["天道无情","thiên đạo vô tình"],
+["大道无情","đại đạo vô tình"],
+["强者为尊","kẻ mạnh làm tôn"],
+["弱肉强食","cá lớn nuốt cá bé"],
+["成王败寇","thành vương bại khấu"],
+["生死有命","sinh tử hữu mệnh"],
+["富贵在天","phú quý tại thiên"],
+["命中注定","đã định trong mệnh"],
+
+// ===== lời cao thâm =====
+["淡淡说道","nhàn nhạt nói"],
+["缓缓开口","chậm rãi mở lời"],
+["语气平静","giọng điệu bình thản"],
+["声音低沉","giọng trầm thấp"],
+["语气悠然","ngữ khí ung dung"],
+
+// ===== cảnh giới / triết lý =====
+["心境如水","tâm cảnh như nước"],
+["波澜不惊","không gợn sóng"],
+["心如止水","tâm như mặt nước tĩnh"],
+["看破红尘","nhìn thấu hồng trần"],
+["超然物外","siêu nhiên ngoài vật"],
+["一念之间","trong một niệm"],
+["顿悟","đốn ngộ"],
+
+// ===== câu văn cổ =====
+["天地之间","giữa trời đất"],
+["万物生灵","vạn vật sinh linh"],
+["乾坤颠倒","càn khôn đảo lộn"],
+["风云变幻","phong vân biến ảo"],
+["岁月如梭","tuế nguyệt như thoi"],
+["光阴似箭","thời gian như tên bắn"],
+
+// ===== thi vị =====
+["月色如水","ánh trăng như nước"],
+["清风徐来","gió nhẹ thổi tới"],
+["花开花落","hoa nở hoa tàn"],
+["云卷云舒","mây cuộn mây tan"],
+["孤身一人","một mình cô độc"],
+
+// ===== khí chất cao nhân =====
+["不问世事","không hỏi chuyện thế gian"],
+["看尽世间","nhìn thấu thế gian"],
+["淡泊名利","xem nhẹ danh lợi"],
+["超然自若","tự nhiên siêu thoát"],
+["仿佛与世隔绝","như cách biệt thế gian"],
+
+// ===== lời cảnh tỉnh =====
+["回头是岸","quay đầu là bờ"],
+["苦海无边","biển khổ vô biên"],
+["一切皆空","tất cả đều là hư không"],
+["万法皆空","vạn pháp đều không"],
+["色即是空","sắc tức là không"],
+["空即是色","không tức là sắc"],
+
+// ===== thiền ý =====
+["闭目养神","nhắm mắt dưỡng thần"],
+["盘膝而坐","ngồi xếp bằng"],
+["气息平稳","khí tức ổn định"],
+["进入冥想","tiến vào trạng thái thiền"],
+
+// ===== kết hợp truyện =====
+["淡淡一笑","nhàn nhạt cười"],
+["仿佛看透一切","như nhìn thấu tất cả"],
+["一切尽在掌握","mọi thứ đều trong tay"],
+["早已注定","đã sớm định sẵn"], 
+  
+  
+  // ===== 😈 CHỬI RỦA / ĐÊ TIỆN =====
+
+// ===== xúc phạm trực tiếp =====
+["废物","phế vật"],
+["垃圾","rác rưởi"],
+["蠢货","đồ ngu"],
+["白痴","đồ đần"],
+["狗东西","đồ chó"],
+["畜生","súc sinh"],
+["贱人","tiện nhân"],
+["贱货","đồ tiện"],
+["孽畜","nghiệt súc"],
+["小杂种","tạp chủng"],
+
+// ===== hạ thấp =====
+["蝼蚁","sâu kiến"],
+["如同蝼蚁","như sâu kiến"],
+["卑微","hèn mọn"],
+["低贱","thấp hèn"],
+["不值一提","không đáng nhắc tới"],
+["不配","không xứng"],
+
+// ===== khiêu khích =====
+["找死","tự tìm chết"],
+["找死吗","muốn chết sao"],
+["活腻了","chán sống rồi à"],
+["不知死活","không biết sống chết"],
+["滚开","cút đi"],
+["滚远点","cút xa ra"],
+
+// ===== chửi mạnh =====
+["给我滚","cút cho ta"],
+["去死","đi chết đi"],
+["死吧","chết đi"],
+["该死","đáng chết"],
+["必死无疑","chắc chắn phải chết"],
+
+// ===== khinh bỉ cực độ =====
+["不屑一顾","khinh thường không thèm nhìn"],
+["嗤之以鼻","khịt mũi coi thường"],
+["满脸不屑","trên mặt đầy vẻ khinh thường"],
+["看都不看一眼","không thèm nhìn lấy một cái"],
+
+// ===== lời lẽ độc địa =====
+["你算什么东西","ngươi là cái thá gì"],
+["你也配","ngươi cũng xứng sao"],
+["连狗都不如","đến chó còn không bằng"],
+["给我跪下","quỳ xuống cho ta"],
+["跪下求饶","quỳ xuống cầu xin tha"],
+
+// ===== đe dọa =====
+["杀了你","giết ngươi"],
+["让你生不如死","khiến ngươi sống không bằng chết"],
+["灭你全族","diệt cả tộc ngươi"],
+["让你后悔出生","khiến ngươi hối hận vì được sinh ra"],
+["今天你必死","hôm nay ngươi chắc chắn phải chết"],
+
+// ===== cười nhạo =====
+["哈哈大笑","cười lớn ha ha"],
+["放声大笑","cười to"],
+["嘲笑道","cười nhạo nói"],
+["讥讽道","mỉa mai nói"],
+["冷嘲热讽","châm chọc mỉa mai"],
+
+// ===== công kích danh dự =====
+["无耻","vô sỉ"],
+["卑鄙","hèn hạ"],
+["下流","hạ lưu"],
+["不要脸","không biết xấu hổ"],
+["厚颜无耻","mặt dày vô sỉ"],
+
+// ===== chửi kiểu truyện tiên hiệp =====
+["尔等蝼蚁","lũ sâu kiến các ngươi"],
+["区区凡人","chỉ là phàm nhân tầm thường"],
+["不自量力","không biết tự lượng sức"],
+["自取其辱","tự rước nhục vào thân"],
+["井底之蛙","ếch ngồi đáy giếng"],
+
+// ===== ép / áp chế =====
+["跪下认错","quỳ xuống nhận lỗi"],
+["磕头认错","dập đầu nhận lỗi"],
+["立刻滚蛋","lập tức cút đi"],
+
+// ===== cảm xúc độc =====
+["满脸阴沉","gương mặt âm trầm"],
+["眼中杀意","trong mắt đầy sát ý"],
+["杀意凛然","sát ý lạnh lẽo"],
+["目露凶光","ánh mắt hung ác"], 
+  
+  // ===== 💞 ÁM MUỘI / MẬP MỜ =====
+
+// ===== ánh mắt / biểu cảm =====
+["四目相对","bốn mắt nhìn nhau"],
+["目光相遇","ánh mắt chạm nhau"],
+["对视一眼","liếc nhìn nhau một cái"],
+["目光闪烁","ánh mắt dao động"],
+["眼神复杂","ánh mắt phức tạp"],
+["脸色微红","khuôn mặt hơi đỏ"],
+["俏脸微红","gương mặt xinh xắn ửng đỏ"],
+["耳根发红","tai đỏ lên"],
+
+// ===== cảm xúc nhẹ =====
+["心跳加速","tim đập nhanh"],
+["心中一动","trong lòng khẽ động"],
+["不由自主","không tự chủ được"],
+["微微一愣","khẽ sững lại"],
+["愣了一下","sững người một chút"],
+["有些不自在","có chút không tự nhiên"],
+
+// ===== hành động nhẹ =====
+["轻轻一笑","khẽ cười"],
+["淡淡一笑","nhàn nhạt cười"],
+["嘴角含笑","khóe miệng mang theo ý cười"],
+["轻声说道","nhẹ giọng nói"],
+["低声说道","nói khẽ"],
+
+// ===== tiếp xúc nhẹ =====
+["不经意间靠近","vô tình tiến lại gần"],
+["距离很近","khoảng cách rất gần"],
+["几乎贴在一起","gần như sát vào nhau"],
+["气息交织","hơi thở đan xen"],
+["温热的气息","hơi thở ấm áp"],
+
+// ===== bầu không khí =====
+["气氛微妙","bầu không khí vi diệu"],
+["气氛有些暧昧","bầu không khí có chút ám muội"],
+["空气仿佛凝固","không khí như đông lại"],
+["一时间无言","trong chốc lát không nói nên lời"],
+
+// ===== lời nói mập mờ =====
+["你什么意思","ngươi có ý gì"],
+["你在关心我吗","ngươi đang quan tâm ta sao"],
+["别多想","đừng nghĩ nhiều"],
+["我只是随便问问","ta chỉ tiện hỏi thôi"],
+["与你无关","không liên quan tới ngươi"],
+
+// ===== né tránh / ngại =====
+["转过头去","quay đầu đi"],
+["避开目光","tránh ánh mắt"],
+["不敢看他","không dám nhìn hắn"],
+["低下头","cúi đầu xuống"],
+
+// ===== cảm xúc sâu hơn =====
+["心中泛起涟漪","trong lòng dậy sóng"],
+["有种说不出的感觉","có cảm giác khó tả"],
+["隐隐有些在意","mơ hồ có chút để ý"],
+["似乎有些不同","dường như có chút khác biệt"],
+
+// ===== trêu nhẹ =====
+["嘴角带着玩味","khóe miệng mang ý trêu chọc"],
+["似笑非笑","cười như không cười"],
+["意味深长地看着","nhìn với ý vị sâu xa"],
+["带着几分戏谑","mang theo vài phần trêu chọc"],
+
+// ===== giữ khoảng cách nhưng có ý =====
+["故作镇定","giả vờ bình tĩnh"],
+["强装平静","cố tỏ ra bình tĩnh"],
+["装作若无其事","giả vờ như không có gì"],
+["心中却不平静","trong lòng lại không bình tĩnh"],
+
+// ===== hint tình cảm =====
+["似乎喜欢","dường như có chút thích"],
+["隐约有些好感","mơ hồ có chút hảo cảm"],
+["说不清的关系","mối quan hệ khó nói"],
+["关系微妙","quan hệ vi diệu"], 
+  
+   // ===== 🧠 NHÂN VẬT THÂM SÂU / BỊ COI THƯỜNG =====
+
+// ===== bị khinh thường =====
+["被人看不起","bị người khác xem thường"],
+["被人嘲笑","bị người khác cười nhạo"],
+["不屑一顾","khinh thường không thèm nhìn"],
+["满脸不屑","trên mặt đầy vẻ khinh thường"],
+["冷嘲热讽","mỉa mai châm chọc"],
+["嗤之以鼻","khịt mũi coi thường"],
+["众人哄笑","mọi người cười ầm lên"],
+["引来一阵嘲笑","gây ra một trận cười nhạo"],
+
+// ===== lời khinh miệt =====
+["不过如此","chỉ có vậy thôi"],
+["不堪一击","không chịu nổi một kích"],
+["蝼蚁一般","như sâu kiến"],
+["废物","phế vật"],
+["垃圾","rác rưởi"],
+["找死","tự tìm chết"],
+["不知死活","không biết sống chết"],
+["你也配","ngươi cũng xứng sao"],
+
+// ===== main im lặng / thâm =====
+["一言不发","không nói một lời"],
+["沉默不语","im lặng không nói"],
+["面无表情","mặt không biểu cảm"],
+["神色平静","thần sắc bình tĩnh"],
+["波澜不惊","không gợn sóng"],
+["目光淡然","ánh mắt thản nhiên"],
+["嘴角微微上扬","khóe miệng khẽ nhếch"],
+["露出一丝意味深长的笑容","lộ ra nụ cười đầy ẩn ý"],
+
+// ===== nội tâm main =====
+["心中冷笑","trong lòng cười lạnh"],
+["暗自冷笑","âm thầm cười lạnh"],
+["心中不屑","trong lòng khinh thường"],
+["懒得理会","lười để ý"],
+["根本不放在眼里","căn bản không để vào mắt"],
+["早已看透","đã sớm nhìn thấu"],
+
+// ===== phản đòn trí tuệ =====
+["反而露出笑容","ngược lại lộ ra nụ cười"],
+["不怒反笑","không giận mà cười"],
+["淡淡一笑","nhàn nhạt cười"],
+["意味深长地说道","nói đầy ẩn ý"],
+["轻声说道","nhẹ giọng nói"],
+
+// ===== lật mặt =====
+["下一刻","ngay sau đó"],
+["话音刚落","lời vừa dứt"],
+["气势骤然爆发","khí thế đột nhiên bùng nổ"],
+["气息暴涨","khí tức tăng vọt"],
+["瞬间变强","trở nên mạnh lên trong chớp mắt"],
+["实力暴露","thực lực bộc lộ"],
+
+// ===== sốc / phản ứng người khác =====
+["众人脸色大变","sắc mặt mọi người đại biến"],
+["所有人震惊","tất cả đều kinh ngạc"],
+["目瞪口呆","trợn mắt há mồm"],
+["不敢置信","không dám tin"],
+["一脸骇然","gương mặt kinh hãi"],
+
+// ===== main áp đảo =====
+["完全碾压","hoàn toàn nghiền ép"],
+["轻松击败","dễ dàng đánh bại"],
+["毫无压力","không chút áp lực"],
+["随手一击","thuận tay một đòn"],
+["如同碾死蝼蚁","như nghiền chết sâu kiến"],
+
+// ===== kết hợp thâm + mạnh =====
+["一直在隐藏实力","luôn che giấu thực lực"],
+["从未认真出手","chưa từng thật sự ra tay"],
+["不过是陪你玩玩","chỉ là chơi đùa với ngươi"],
+["现在才开始","bây giờ mới bắt đầu"],
+["真正的实力","thực lực thật sự"], 
+  
+  
+  
+  // ===== ⚔️ COMBAT TIÊN HIỆP MAX =====
+
+// ===== ra đòn =====
+["猛然出手","đột nhiên ra tay"],
+["悍然出手","hung hãn ra tay"],
+["瞬间出手","ra tay trong chớp mắt"],
+["毫不犹豫出手","không do dự ra tay"],
+["直接出手","trực tiếp ra tay"],
+
+// ===== quyền / chưởng =====
+["一拳轰出","một quyền oanh ra"],
+["一拳砸出","một quyền nện xuống"],
+["一掌拍出","một chưởng đánh ra"],
+["一掌轰出","một chưởng oanh ra"],
+["掌风呼啸","chưởng phong rít gào"],
+
+// ===== kiếm =====
+["一剑斩出","một kiếm chém ra"],
+["一剑挥出","một kiếm vung ra"],
+["剑气纵横","kiếm khí tung hoành"],
+["剑光闪烁","kiếm quang lóe sáng"],
+["剑意冲天","kiếm ý xông trời"],
+["剑芒暴涨","kiếm mang bùng nổ"],
+
+// ===== đao =====
+["一刀斩下","một đao chém xuống"],
+["刀光闪烁","đao quang lóe sáng"],
+["刀气横扫","đao khí quét ngang"],
+
+// ===== thân pháp =====
+["身形一闪","thân hình lóe lên"],
+["身影一晃","thân ảnh lắc một cái"],
+["瞬间消失","biến mất trong chớp mắt"],
+["极速后退","lùi nhanh"],
+["暴退","lui mạnh"],
+["迅速逼近","nhanh chóng áp sát"],
+
+// ===== né / phòng =====
+["连忙闪避","vội vàng né tránh"],
+["迅速闪开","nhanh chóng tránh ra"],
+["勉强躲开","miễn cưỡng né được"],
+["根本来不及躲","không kịp né"],
+["硬生生挡下","cứng rắn đỡ lấy"],
+["全力抵挡","toàn lực chống đỡ"],
+
+// ===== trúng đòn =====
+["被一拳轰飞","bị một quyền đánh bay"],
+["被震退","bị chấn lui"],
+["倒飞而出","bị đánh văng ra"],
+["口吐鲜血","miệng phun máu tươi"],
+["鲜血狂喷","máu tươi phun ra"],
+["脸色苍白","sắc mặt tái nhợt"],
+
+// ===== sát thương =====
+["威力惊人","uy lực kinh người"],
+["恐怖如斯","khủng bố như vậy"],
+["气势惊人","khí thế kinh người"],
+["毁天灭地","hủy thiên diệt địa"],
+["震碎虚空","chấn vỡ hư không"],
+
+// ===== áp chế =====
+["完全压制","hoàn toàn áp chế"],
+["死死压制","áp chế gắt gao"],
+["毫无还手之力","không có sức phản kháng"],
+["节节败退","liên tục bại lui"],
+
+// ===== phản công =====
+["立即反击","lập tức phản kích"],
+["强势反击","phản kích mạnh mẽ"],
+["反手一击","trở tay một đòn"],
+
+// ===== bộc phát =====
+["气息暴涨","khí tức tăng vọt"],
+["力量爆发","lực lượng bộc phát"],
+["修为全开","tu vi toàn mở"],
+["气势冲天","khí thế xông trời"],
+
+// ===== uy áp =====
+["威压降临","uy áp giáng xuống"],
+["气息压迫","khí tức áp bức"],
+["令人窒息","khiến người ngạt thở"],
+
+// ===== kết thúc =====
+["一击毙命","một kích đoạt mạng"],
+["当场斩杀","tại chỗ chém giết"],
+["彻底击败","đánh bại hoàn toàn"],
+["当场陨落","tại chỗ vẫn lạc"],
+
+// ===== trạng thái =====
+["重伤","trọng thương"],
+["轻伤","bị thương nhẹ"],
+["濒死","nguy kịch"],
+["奄奄一息","thoi thóp"],
+
+// ===== cảm xúc chiến đấu =====
+["怒火冲天","giận dữ ngút trời"],
+["杀意凛然","sát ý lạnh lẽo"],
+["战意高昂","chiến ý dâng cao"],
+["心中一凛","trong lòng run lên"],
+["不寒而栗","không rét mà run"],
+
+// ===== hiệu ứng =====
+["空间震动","không gian chấn động"],
+["天地变色","trời đất biến sắc"],
+["虚空崩裂","hư không vỡ vụn"],
+["气浪翻滚","khí lãng cuồn cuộn"], 
+  
+// ===== 🔥 SYSTEM (CỰC MẠNH) =====
+["系统提示","hệ thống nhắc nhở"],
+["系统公告","thông báo hệ thống"],
+["系统通知","thông báo hệ thống"],
+["系统消息","tin nhắn hệ thống"],
+
+["任务发布","nhiệm vụ được phát"],
+["任务更新","nhiệm vụ cập nhật"],
+["任务完成","nhiệm vụ hoàn thành"],
+["任务失败","nhiệm vụ thất bại"],
+["主线任务","nhiệm vụ chính"],
+["支线任务","nhiệm vụ phụ"],
+["隐藏任务","nhiệm vụ ẩn"],
+
+["获得奖励","nhận được phần thưởng"],
+["获得经验","nhận được kinh nghiệm"],
+["获得经验值","nhận được điểm kinh nghiệm"],
+["获得积分","nhận được điểm số"],
+["获得金币","nhận được vàng"],
+["获得灵石","nhận được linh thạch"],
+["获得物品","nhận được vật phẩm"],
+
+["等级提升","cấp độ tăng"],
+["等级提升至","cấp độ tăng lên"],
+["升级成功","lên cấp thành công"],
+["经验增加","kinh nghiệm tăng"],
+["经验值增加","điểm kinh nghiệm tăng"],
+
+["属性提升","thuộc tính tăng"],
+["力量提升","sức mạnh tăng"],
+["速度提升","tốc độ tăng"],
+["防御提升","phòng ngự tăng"],
+["攻击提升","tấn công tăng"],
+
+["技能获得","nhận được kỹ năng"],
+["技能升级","kỹ năng nâng cấp"],
+["技能发动","kỹ năng kích hoạt"],
+["技能冷却","kỹ năng hồi chiêu"],
+["技能冷却中","kỹ năng đang hồi chiêu"],
+
+["抽奖成功","rút thưởng thành công"],
+["抽奖失败","rút thưởng thất bại"],
+["抽奖获得","rút thưởng nhận được"],
+
+["是否确认","có xác nhận không"],
+["是否使用","có sử dụng không"],
+["是否继续","có tiếp tục không"],
+
+["背包已满","túi đồ đã đầy"],
+["物品不足","vật phẩm không đủ"],
+["条件不足","điều kiện không đủ"],
+["权限不足","không đủ quyền"],
+
+["正在加载","đang tải"],
+["加载完成","tải hoàn tất"],
+["系统初始化","hệ thống khởi tạo"],
+
+["绑定成功","liên kết thành công"],
+["绑定失败","liên kết thất bại"],
+
+["签到成功","điểm danh thành công"],
+["签到奖励","phần thưởng điểm danh"],
+
+["商城开启","cửa hàng mở"],
+["商城关闭","cửa hàng đóng"],
+["购买成功","mua thành công"],
+["购买失败","mua thất bại"],
+
+["VIP等级","cấp VIP"],
+["VIP特权","đặc quyền VIP"],
+
+["冷却时间","thời gian hồi"],
+["持续时间","thời gian duy trì"],
+
+["成功激活","kích hoạt thành công"],
+["激活失败","kích hoạt thất bại"],
+
+["战斗开始","trận chiến bắt đầu"],
+["战斗结束","trận chiến kết thúc"],
+
+["进入副本","vào phó bản"],
+["退出副本","rời phó bản"],
+
+["系统正在升级","hệ thống đang nâng cấp"],
+["系统升级完成","hệ thống nâng cấp hoàn tất"],
+
+    // ===== SIÊU NGỮ CẢNH =====
+    ["嘴角微微上扬","khóe miệng khẽ nhếch"],
+    ["眼中闪过一丝寒光","trong mắt lóe lên tia lạnh"],
+    ["脸色骤然一变","sắc mặt đột nhiên biến đổi"],
+    ["不由倒吸一口凉气","không khỏi hít một hơi lạnh"],
+    ["露出一丝冷笑","lộ ra nụ cười lạnh"],
+    ["心中一惊","trong lòng kinh hãi"],
+
+    // ===== TU LUYỆN =====
+    ["体内灵气疯狂运转","linh khí trong cơ thể vận chuyển điên cuồng"],
+    ["丹田之中","trong đan điền"],
+    ["经脉之中","trong kinh mạch"],
+    ["灵气翻涌","linh khí cuồn cuộn"],
+    ["修为暴涨","tu vi tăng vọt"],
+    ["突破瓶颈","phá vỡ bình cảnh"],
+    ["修为尽失","tu vi mất hết"],
+    ["重修","tu lại"],
+
+    // ===== COMBAT =====
+    ["一拳轰出","một quyền đánh ra"],
+    ["一掌拍出","một chưởng đánh ra"],
+    ["剑气纵横","kiếm khí tung hoành"],
+    ["刀光闪烁","đao quang lóe sáng"],
+    ["身形一闪","thân hình lóe lên"],
+    ["瞬间消失","biến mất trong chớp mắt"],
+    ["极速后退","lùi nhanh"],
+
+    // ===== HỘI THOẠI =====
+    ["缓缓说道","chậm rãi nói"],
+    ["冷冷说道","lạnh lùng nói"],
+    ["沉声说道","trầm giọng nói"],
+    ["淡淡说道","nhàn nhạt nói"],
+    ["怒喝道","giận quát"],
+    ["说道：","nói:"],["问道：","hỏi:"],
+
+    // ===== HỆ THỐNG =====
+    ["系统提示","hệ thống nhắc nhở"],
+    ["任务完成","nhiệm vụ hoàn thành"],
+    ["获得奖励","nhận được phần thưởng"],
+
+    // ===== PHỔ BIẾN =====
+    ["可以","có thể"],["不能","không thể"],
+    ["因为","bởi vì"],["所以","cho nên"],
+    ["但是","nhưng"],["如果","nếu"],
+    ["然后","sau đó"],["已经","đã"] 
+  ];
+
+  phrases.sort((a,b)=>b[0].length - a[0].length);
+
+  phrases.forEach(([a,b])=>{
+    const esc = a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    text = text.replace(new RegExp(esc,"g"), b);
+  });
+
+  // ===== PASS 4: HỌC =====
+  text = text.replace(/([\u4e00-\u9fa5]{2,4})/g, (m)=>{
+    if(wordCache[m]) return wordCache[m];
+
+    let guess = m.split("").join(" ");
+    wordCache[m] = guess;
+    return guess;
+  });
+
+  // ===== PASS 5: BASIC =====
+  const basic = {
+    "我":"tôi","你":"bạn","他":"hắn","她":"cô",
+    "是":"là","不":"không","在":"đang",
+    "有":"có","很":"rất","好":"tốt","吗":"không?"
+  };
+
+  text = text.replace(/[\u4e00-\u9fa5]/g, ch=>{
+    return basic[ch] || ch;
+  });
+
+  // ===== PASS 6: RESTORE =====
+  text = text.replace(/¤¤(.*?)¤¤/g, "$1");
+  text = text.replace(/§§(.*?)§§/g, "$1");
+
+  localStorage.setItem("cn_names", JSON.stringify(nameCache));
+  localStorage.setItem("cn_words", JSON.stringify(wordCache));
+
+  return text;
+}
+</script>
+</body>
+</html>
